@@ -28,6 +28,12 @@ from fraud_eval.counterfactual import (
 from fraud_eval.detector import Detector, DetectorResult, RuleBasedDetector
 from fraud_eval.judge import JudgeSummary, JudgeVerdict, LLMJudge, summarize
 from fraud_eval.runner import EvaluationResults, Evaluator
+from fraud_eval.thresholds import (
+    ThresholdPoint,
+    best_threshold,
+    default_thresholds,
+    sweep_thresholds,
+)
 
 __all__ = [
     "AttackCase",
@@ -47,6 +53,10 @@ __all__ = [
     "JudgeSummary",
     "JudgeVerdict",
     "LLMJudge",
+    "ThresholdPoint",
+    "best_threshold",
+    "default_thresholds",
+    "sweep_thresholds",
     "auc_score",
     "dr_net_savings",
     "fit_delay_law",

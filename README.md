@@ -117,15 +117,40 @@ fraud_eval/
     metrics.py         # detection rate, FPR, latency, cost
     runner.py          # the Evaluator
     counterfactual.py  # evaluation under selective + delayed labels
+    thresholds.py      # confidence threshold sweeps and best cut points
 examples/
     quickstart.py
     judge_example.py
     cost_example.py      # cost-aware metrics demo ($/correct-decision)
     counterfactual_example.py  # naive vs corrected net savings
+    threshold_example.py # what other cut points would have done
 tests/
     test_runner.py
     test_counterfactual.py
+    test_thresholds.py
 ```
+
+## Choosing a confidence threshold
+
+A scored detector makes two decisions: the score, and the cut point
+where a score becomes a flag. The Evaluator scores the cut point the
+detector shipped with. `fraud_eval/thresholds.py` scores the others
+from the same run, using `confidence >= threshold` and ignoring the
+shipped flag, so you can see the trade before you move it:
+
+```python
+results = Evaluator(detector).run(packs)
+for point in results.threshold_sweep():
+    print(point.summary())
+best = results.best_threshold(criterion="f1")   # or "youden", "detection"
+```
+
+Each point reports detection rate, false-positive rate, precision
+and F1 at that cut point. Ties for the best point go to the lowest
+threshold. `PackMetrics` also reports `f1_score`, `specificity`,
+`balanced_accuracy` and `accuracy` for the shipped cut point.
+Run `PYTHONPATH=. python examples/threshold_example.py` for the
+sweep over the built-in baseline.
 
 ## Counterfactual evaluation (selective and delayed labels)
 
@@ -178,6 +203,7 @@ Cite this benchmark as a whole via `CITATION.cff` in the repo root
 - [x] LLM-as-judge scoring for open-ended detector outputs (`fraud_eval/judge.py`: bring your own LLM via a `complete` callable)
 - [x] Cost-aware metrics: $/correct-decision, not just accuracy
 - [x] Counterfactual evaluation under selective and delayed labels (`fraud_eval/counterfactual.py`)
+- [x] Confidence threshold sweeps: score every cut point, not just the shipped one (`fraud_eval/thresholds.py`)
 - [ ] Leaderboard: submit your detector's scores
 - [ ] Adversarial paraphrase augmentation (attack packs that evolve)
 - [ ] Multilingual packs (Hindi, Spanish, Portuguese; fraud is global)

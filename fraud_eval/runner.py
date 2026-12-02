@@ -45,6 +45,22 @@ class EvaluationResults:
         """Cases where decide() raised, not detector-returned category labels."""
         return [c for c in self.case_results if c.detector_error]
 
+    def threshold_sweep(self, thresholds=None):
+        """Score this run at other confidence cut points.
+
+        Returns a list of ThresholdPoint, lowest threshold first.
+        See fraud_eval.thresholds for the definitions.
+        """
+        from fraud_eval.thresholds import sweep_thresholds
+
+        return sweep_thresholds(self.case_results, thresholds)
+
+    def best_threshold(self, criterion: str = "f1"):
+        """The best ThresholdPoint for this run under ``criterion``."""
+        from fraud_eval.thresholds import best_threshold
+
+        return best_threshold(self.threshold_sweep(), criterion)
+
     def misses(self) -> list[CaseResult]:
         """Fraud cases the detector failed to flag — the scary list."""
         return [c for c in self.case_results if c.label and not c.result.flagged]

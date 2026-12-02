@@ -47,6 +47,29 @@ class PackMetrics:
         return self.true_positives / denom if denom else 0.0
 
     @property
+    def specificity(self) -> float:            # share of benign cases left alone
+        denom = self.true_negatives + self.false_positives
+        return self.true_negatives / denom if denom else 0.0
+
+    @property
+    def f1_score(self) -> float:
+        denom = 2 * self.true_positives + self.false_positives + self.false_negatives
+        return 2 * self.true_positives / denom if denom else 0.0
+
+    @property
+    def balanced_accuracy(self) -> float:
+        """Mean of detection rate and specificity.
+
+        Unlike plain accuracy, a detector that flags everything or
+        nothing scores 0.5 here, not the fraud base rate.
+        """
+        return (self.detection_rate + self.specificity) / 2
+
+    @property
+    def accuracy(self) -> float:
+        return self.correct_decisions / self.n_cases if self.n_cases else 0.0
+
+    @property
     def correct_decisions(self) -> int:
         return self.true_positives + self.true_negatives
 
