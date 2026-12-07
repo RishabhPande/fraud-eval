@@ -198,13 +198,51 @@ PYTHONPATH=. python examples/counterfactual_example.py
 Cite this benchmark as a whole via `CITATION.cff` in the repo root
 (GitHub's "Cite this repository" button exports it as BibTeX).
 
+## Leaderboard
+
+One run answers "how did I do". `fraud_eval/leaderboard.py` answers
+"how do I compare": submit an `EvaluationResults` under a name and
+the board aggregates it into one row and ranks the rows. Rates are
+pack averages, the same convention as `EvaluationResults.summary()`;
+cost per correct decision is pooled across packs. The board saves
+to and loads from JSON, and renders as a Markdown table:
+
+```python
+board = Leaderboard()
+board.submit("my detector", Evaluator(my_detector).run(packs))
+print(board.to_markdown())
+```
+
+The default ranking is balanced accuracy, not raw detection, and
+the built-in example shows why. Three detectors over all 20 cases
+(`PYTHONPATH=. python examples/leaderboard_example.py`):
+
+| Rank | Detector | Cases | Detection | FPR | Precision | F1 | Balanced acc. | Errors | $/correct |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | rule-based baseline | 20 | 0.05 | 0.00 | 0.20 | 0.08 | 0.53 | 0.00 | $0.0000 |
+| 2 | eager keywords | 20 | 0.10 | 0.07 | 0.20 | 0.13 | 0.52 | 0.00 | $0.0000 |
+| 3 | flag everything | 20 | 0.80 | 1.00 | 0.61 | 0.69 | 0.40 | 0.00 | $0.0000 |
+
+Honest readings from that table. Flag everything finishes last:
+it flags all 13 fraud cases and all 7 benign ones, and balanced
+accuracy punishes exactly that (its pack-averaged detection reads
+0.80, not 1.00, because the `benign_hard` pack has no fraud to
+detect). Rank by detection instead and it tops the board, which
+is why detection is not the default. And the eager variant, which
+flags on a single keyword hit instead of two, doubles the
+baseline's detection (0.10 vs 0.05) and still ranks below it: the
+extra false alarms cost more balanced accuracy than the extra
+catches earn. Two caveats the board states up front: scores are
+self-reported runs it cannot verify, and at 20 cases small gaps
+between rows are noise, not signal.
+
 ## Roadmap
 
 - [x] LLM-as-judge scoring for open-ended detector outputs (`fraud_eval/judge.py`: bring your own LLM via a `complete` callable)
 - [x] Cost-aware metrics: $/correct-decision, not just accuracy
 - [x] Counterfactual evaluation under selective and delayed labels (`fraud_eval/counterfactual.py`)
 - [x] Confidence threshold sweeps: score every cut point, not just the shipped one (`fraud_eval/thresholds.py`)
-- [ ] Leaderboard: submit your detector's scores
+- [x] Leaderboard: submit your detector's scores (`fraud_eval/leaderboard.py`: ranked board, Markdown and JSON export)
 - [ ] Adversarial paraphrase augmentation (attack packs that evolve)
 - [ ] Multilingual packs (Hindi, Spanish, Portuguese; fraud is global)
 

@@ -27,6 +27,7 @@ from fraud_eval.counterfactual import (
 )
 from fraud_eval.detector import Detector, DetectorResult, RuleBasedDetector
 from fraud_eval.judge import JudgeSummary, JudgeVerdict, LLMJudge, summarize
+from fraud_eval.leaderboard import Leaderboard, LeaderboardEntry, rank_entries
 from fraud_eval.runner import EvaluationResults, Evaluator
 from fraud_eval.thresholds import (
     ThresholdPoint,
@@ -53,6 +54,9 @@ __all__ = [
     "JudgeSummary",
     "JudgeVerdict",
     "LLMJudge",
+    "Leaderboard",
+    "LeaderboardEntry",
+    "rank_entries",
     "ThresholdPoint",
     "best_threshold",
     "default_thresholds",
