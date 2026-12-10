@@ -118,16 +118,19 @@ fraud_eval/
     runner.py          # the Evaluator
     counterfactual.py  # evaluation under selective + delayed labels
     thresholds.py      # confidence threshold sweeps and best cut points
+    compare.py         # paired case-by-case comparison of two runs
 examples/
     quickstart.py
     judge_example.py
     cost_example.py      # cost-aware metrics demo ($/correct-decision)
     counterfactual_example.py  # naive vs corrected net savings
     threshold_example.py # what other cut points would have done
+    compare_example.py   # baseline vs eager detector, paired
 tests/
     test_runner.py
     test_counterfactual.py
     test_thresholds.py
+    test_compare.py
 ```
 
 ## Choosing a confidence threshold
@@ -236,6 +239,31 @@ catches earn. Two caveats the board states up front: scores are
 self-reported runs it cannot verify, and at 20 cases small gaps
 between rows are noise, not signal.
 
+## Comparing two runs case by case
+
+The leaderboard ranks runs from their pack averages. That cannot
+tell you whether a challenger changed anything on the cases you care
+about, or whether its row just reflects a different case mix.
+`fraud_eval/compare.py` pairs two runs over exactly the same case
+ids (it refuses runs that do not match, or that label a shared case
+differently) and reports who was right on each case:
+
+```python
+report = baseline_results.compare_to(challenger_results)
+print(report.summary())
+```
+
+The report counts cases both detectors got right or wrong, the
+discordant cases only one of them got right, the case ids the
+challenger fixes (`gained_case_ids`) and breaks (`lost_case_ids`),
+per-pack metric deltas for the packs both runs cover, and an exact
+McNemar p-value over the discordant cases. Over the built-in
+baseline and the eager single-keyword variant
+(`PYTHONPATH=. python examples/compare_example.py`), the paired
+verdict is blunt: 20 cases, one gain (ph-001), one loss (bh-001),
+no accuracy change, p = 1.000. The averages alone would not have
+shown which cases moved.
+
 ## Roadmap
 
 - [x] LLM-as-judge scoring for open-ended detector outputs (`fraud_eval/judge.py`: bring your own LLM via a `complete` callable)
@@ -243,6 +271,7 @@ between rows are noise, not signal.
 - [x] Counterfactual evaluation under selective and delayed labels (`fraud_eval/counterfactual.py`)
 - [x] Confidence threshold sweeps: score every cut point, not just the shipped one (`fraud_eval/thresholds.py`)
 - [x] Leaderboard: submit your detector's scores (`fraud_eval/leaderboard.py`: ranked board, Markdown and JSON export)
+- [x] Paired run comparison: case-by-case gains and losses plus an exact McNemar test (`fraud_eval/compare.py`)
 - [ ] Adversarial paraphrase augmentation (attack packs that evolve)
 - [ ] Multilingual packs (Hindi, Spanish, Portuguese; fraud is global)
 

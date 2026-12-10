@@ -41,6 +41,16 @@ class EvaluationResults:
             )
         return "\n".join(lines)
 
+    def compare_to(self, other):
+        """Paired comparison against another run over the same cases.
+
+        Returns a ComparisonReport. See fraud_eval.compare for the
+        definitions and the checks on matching case ids and labels.
+        """
+        from fraud_eval.compare import compare_runs
+
+        return compare_runs(self, other)
+
     def errors(self) -> list[CaseResult]:
         """Cases where decide() raised, not detector-returned category labels."""
         return [c for c in self.case_results if c.detector_error]

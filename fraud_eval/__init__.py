@@ -25,6 +25,12 @@ from fraud_eval.counterfactual import (
     promotion_gate,
     simulate_orders,
 )
+from fraud_eval.compare import (
+    ComparisonReport,
+    PackDelta,
+    compare_runs,
+    mcnemar_exact_p_value,
+)
 from fraud_eval.detector import Detector, DetectorResult, RuleBasedDetector
 from fraud_eval.judge import JudgeSummary, JudgeVerdict, LLMJudge, summarize
 from fraud_eval.leaderboard import Leaderboard, LeaderboardEntry, rank_entries
@@ -39,6 +45,10 @@ from fraud_eval.thresholds import (
 __all__ = [
     "AttackCase",
     "AttackPack",
+    "ComparisonReport",
+    "PackDelta",
+    "compare_runs",
+    "mcnemar_exact_p_value",
     "DEFAULT_A_MIN",
     "DEFAULT_CLIP",
     "DEFAULT_LAMBDA",

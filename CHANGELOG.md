@@ -2,6 +2,16 @@
 
 All notable changes to fraud-eval will be documented here.
 
+## [Unreleased]
+
+### Added
+- Paired run comparison (`fraud_eval/compare.py`): compare two runs
+  over exactly the same case ids, with gained and lost case ids,
+  per-pack metric deltas, and an exact McNemar p-value over the
+  discordant cases. Available as `compare_runs(...)` and as
+  `EvaluationResults.compare_to(...)`, with a demo in
+  `examples/compare_example.py`.
+
 ## [0.1.0] - 2026-10-27
 
 ### Corrected — 2026-10-27
