@@ -5,6 +5,12 @@ All notable changes to fraud-eval will be documented here.
 ## [Unreleased]
 
 ### Added
+- Confidence calibration (`fraud_eval/calibration.py`): reliability
+  bins, expected and maximum calibration error, and Brier score,
+  treating confidence as the predicted probability of fraud.
+  Available as `calibration_report(...)`,
+  `EvaluationResults.calibration(...)`, and a demo in
+  `examples/calibration_example.py`.
 - Paired run comparison (`fraud_eval/compare.py`): compare two runs
   over exactly the same case ids, with gained and lost case ids,
   per-pack metric deltas, and an exact McNemar p-value over the

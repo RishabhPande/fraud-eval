@@ -71,6 +71,17 @@ class EvaluationResults:
 
         return best_threshold(self.threshold_sweep(), criterion)
 
+    def calibration(self, n_bins: int = 10):
+        """Calibration report for this run.
+
+        Treats confidence as the predicted probability of fraud and
+        compares it with the observed fraud rate. See
+        fraud_eval.calibration for the definitions.
+        """
+        from fraud_eval.calibration import calibration_report
+
+        return calibration_report(self.case_results, n_bins=n_bins)
+
     def misses(self) -> list[CaseResult]:
         """Fraud cases the detector failed to flag — the scary list."""
         return [c for c in self.case_results if c.label and not c.result.flagged]

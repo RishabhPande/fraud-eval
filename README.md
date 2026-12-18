@@ -118,6 +118,7 @@ fraud_eval/
     runner.py          # the Evaluator
     counterfactual.py  # evaluation under selective + delayed labels
     thresholds.py      # confidence threshold sweeps and best cut points
+    calibration.py     # reliability bins, ECE, MCE and Brier score
     compare.py         # paired case-by-case comparison of two runs
 examples/
     quickstart.py
@@ -125,6 +126,7 @@ examples/
     cost_example.py      # cost-aware metrics demo ($/correct-decision)
     counterfactual_example.py  # naive vs corrected net savings
     threshold_example.py # what other cut points would have done
+    calibration_example.py # does the confidence mean what it says
     compare_example.py   # baseline vs eager detector, paired
 tests/
     test_runner.py
@@ -154,6 +156,26 @@ threshold. `PackMetrics` also reports `f1_score`, `specificity`,
 `balanced_accuracy` and `accuracy` for the shipped cut point.
 Run `PYTHONPATH=. python examples/threshold_example.py` for the
 sweep over the built-in baseline.
+
+## Confidence calibration
+
+A threshold sweep treats confidence as a ranking score. Calibration
+asks whether the score also means what it says: when a detector
+says 0.8, is the case fraud about 80 percent of the time.
+`fraud_eval/calibration.py` treats confidence as the predicted
+probability of fraud and reports reliability bins (mean prediction
+against observed fraud rate), expected and maximum calibration
+error, and the Brier score for the run:
+
+```python
+report = results.calibration(n_bins=5)
+print(report.summary())
+```
+
+Run `PYTHONPATH=. python examples/calibration_example.py` for the
+report over the built-in baseline. Its confidence is a keyword
+count in disguise, so its gaps are a warning, not a probability a
+team can set review capacity from.
 
 ## Counterfactual evaluation (selective and delayed labels)
 
@@ -272,6 +294,7 @@ shown which cases moved.
 - [x] Confidence threshold sweeps: score every cut point, not just the shipped one (`fraud_eval/thresholds.py`)
 - [x] Leaderboard: submit your detector's scores (`fraud_eval/leaderboard.py`: ranked board, Markdown and JSON export)
 - [x] Paired run comparison: case-by-case gains and losses plus an exact McNemar test (`fraud_eval/compare.py`)
+- [x] Confidence calibration: reliability bins, ECE, MCE and Brier score (`fraud_eval/calibration.py`)
 - [ ] Adversarial paraphrase augmentation (attack packs that evolve)
 - [ ] Multilingual packs (Hindi, Spanish, Portuguese; fraud is global)
 

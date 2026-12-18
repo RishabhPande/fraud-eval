@@ -31,6 +31,14 @@ from fraud_eval.compare import (
     compare_runs,
     mcnemar_exact_p_value,
 )
+from fraud_eval.calibration import (
+    CalibrationBin,
+    CalibrationReport,
+    brier_score,
+    calibration_report,
+    expected_calibration_error,
+    reliability_bins,
+)
 from fraud_eval.detector import Detector, DetectorResult, RuleBasedDetector
 from fraud_eval.judge import JudgeSummary, JudgeVerdict, LLMJudge, summarize
 from fraud_eval.leaderboard import Leaderboard, LeaderboardEntry, rank_entries
@@ -45,6 +53,12 @@ from fraud_eval.thresholds import (
 __all__ = [
     "AttackCase",
     "AttackPack",
+    "CalibrationBin",
+    "CalibrationReport",
+    "brier_score",
+    "calibration_report",
+    "expected_calibration_error",
+    "reliability_bins",
     "ComparisonReport",
     "PackDelta",
     "compare_runs",
