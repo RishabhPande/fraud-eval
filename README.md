@@ -1,6 +1,6 @@
 # fraud-eval
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RishabhPande/fraud-eval/blob/main/examples/quickstart.py)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/RishabhPande/fraud-eval/blob/main/examples/quickstart.ipynb)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23695131.svg)](https://doi.org/10.5281/zenodo.23695131)
 [![Tests](https://github.com/RishabhPande/fraud-eval/actions/workflows/tests.yml/badge.svg)](https://github.com/RishabhPande/fraud-eval/actions/workflows/tests.yml)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/RishabhPande/fraud-eval)
@@ -55,6 +55,16 @@ standard benchmark for them. Every team hand-rolls its own tests.
 `fraud-eval` is that standard.
 
 ## Quickstart
+
+```bash
+git clone https://github.com/RishabhPande/fraud-eval
+cd fraud-eval
+python examples/quickstart.py
+```
+
+The quickstart runs the built-in keyword baseline. It is deliberately weak: it flags a case only when two phrases from a short list appear, so `detection_rate=0.00` on most packs is the expected result and the floor your own detector should beat.
+
+As a library (after `pip install -e .`):
 
 ```python
 from fraud_eval import AttackPack, Evaluator
