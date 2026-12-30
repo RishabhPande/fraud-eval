@@ -4,6 +4,14 @@ All notable changes to fraud-eval will be documented here.
 
 ## [Unreleased]
 
+### Fixed
+- A judge call that raises, or replies without a readable score, is now
+  marked as a judge error and left out of the averages. It used to count
+  as a wrong verdict by the detector. JudgeSummary reports n_errors.
+- Judge replies such as `**SCORE:** 2` are read; `SCORE: 10` is not
+  read as 1.
+- `fraud_eval.__version__` now says 0.2.0, matching the package.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added
