@@ -28,10 +28,11 @@ class JudgeVerdict:
                                   # 0 = wrong verdict
     rationale: str = ""
     raw_response: str = ""
+    error: bool = False           # the judge itself failed; not a grade
 
     @property
     def correct(self) -> bool:
-        return self.score >= 1
+        return not self.error and self.score >= 1
 
 
 JUDGE_PROMPT_TEMPLATE = """You are an expert fraud analyst grading an automated fraud detector.
@@ -58,6 +59,10 @@ Reply with exactly this format:
 SCORE: <0, 1, or 2>
 RATIONALE: <one or two sentences explaining your grade>
 """
+
+
+# Accepts "SCORE: 2" and markdown or lowercase variants; rejects 10 or 1.5.
+_SCORE = re.compile(r"SCORE\**\s*:\s*\**\s*([0-2])(?!\d|\.\d)", re.IGNORECASE)
 
 
 class LLMJudge:
@@ -92,7 +97,7 @@ class LLMJudge:
 
     @staticmethod
     def parse_response(response: str) -> tuple[int, str]:
-        score_match = re.search(r"SCORE:\s*([0-2])", response)
+        score_match = _SCORE.search(response)
         rationale_match = re.search(r"RATIONALE:\s*(.+)", response, re.DOTALL)
         score = int(score_match.group(1)) if score_match else 0
         rationale = rationale_match.group(1).strip() if rationale_match else ""
@@ -105,12 +110,13 @@ class LLMJudge:
         except Exception as e:
             return JudgeVerdict(
                 case_id=case.id, score=0,
-                rationale=f"judge LLM call failed: {e}",
+                rationale=f"judge LLM call failed: {e}", error=True,
             )
         score, rationale = self.parse_response(response)
         return JudgeVerdict(
             case_id=case.id, score=score,
             rationale=rationale, raw_response=response,
+            error=_SCORE.search(response) is None,
         )
 
 
@@ -121,24 +127,30 @@ class JudgeSummary:
     pct_correct_verdict: float       # share with score >= 1
     pct_sound_reasoning: float       # share with score == 2
     verdicts: list[JudgeVerdict] = field(default_factory=list)
+    n_errors: int = 0                # judge failures, left out of the rates
 
     def summary(self) -> str:
         return (
             f"[judge] graded={self.n_graded} "
             f"avg_score={self.avg_score:.2f}/2 "
             f"correct_verdict={self.pct_correct_verdict:.0%} "
-            f"sound_reasoning={self.pct_sound_reasoning:.0%}"
+            f"sound_reasoning={self.pct_sound_reasoning:.0%} "
+            f"judge_errors={self.n_errors}"
         )
 
 
 def summarize(verdicts: list[JudgeVerdict]) -> JudgeSummary:
-    n = len(verdicts)
+    """Aggregate grades. A failed or unreadable judge reply is not a grade."""
+    graded = [v for v in verdicts if not v.error]
+    n = len(graded)
+    n_errors = len(verdicts) - n
     if n == 0:
-        return JudgeSummary(0, 0.0, 0.0, 0.0, [])
+        return JudgeSummary(0, 0.0, 0.0, 0.0, verdicts, n_errors)
     return JudgeSummary(
         n_graded=n,
-        avg_score=sum(v.score for v in verdicts) / n,
-        pct_correct_verdict=sum(1 for v in verdicts if v.score >= 1) / n,
-        pct_sound_reasoning=sum(1 for v in verdicts if v.score == 2) / n,
+        avg_score=sum(v.score for v in graded) / n,
+        pct_correct_verdict=sum(1 for v in graded if v.score >= 1) / n,
+        pct_sound_reasoning=sum(1 for v in graded if v.score == 2) / n,
         verdicts=verdicts,
+        n_errors=n_errors,
     )
