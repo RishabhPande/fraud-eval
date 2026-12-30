@@ -5,36 +5,63 @@
 [![Tests](https://github.com/RishabhPande/fraud-eval/actions/workflows/tests.yml/badge.svg)](https://github.com/RishabhPande/fraud-eval/actions/workflows/tests.yml)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/RishabhPande/fraud-eval)
 
-## Links
+**Your fraud model's offline score is flattering it.**
 
-- Hugging Face dataset (v0.1.0 smoke test, 20 cases): https://huggingface.co/datasets/RishabhPande/fraud-eval
-- Hugging Face leaderboard Space: https://huggingface.co/spaces/RishabhPande/fraud-eval-leaderboard
-- Hugging Face counterfactual delay demo: https://huggingface.co/spaces/RishabhPande/fraud-eval-counterfactual-demo
-- Archived version, Zenodo v0.1.0: https://doi.org/10.5281/zenodo.23695132
-- Concept DOI (all versions): https://doi.org/10.5281/zenodo.23695131
-- Metric script: https://github.com/RishabhPande/fraud-eval/blob/main/fraud_eval_metric.py
-- Contributing guide: https://github.com/RishabhPande/fraud-eval/blob/main/CONTRIBUTING.md
-- Author: Rishabh Pande, ORCID: https://orcid.org/0009-0004-1901-7109
-- Listed in: [awesome-ai-security-tools](https://github.com/scadastrangelove/awesome-ai-security-tools) (LLM Red-Teaming and Guardrails, Scanners, Evals and Guardrails), merged November 14, 2026
+When a fraud model declines an order, that order never tells you whether it
+was fraud. When a chargeback lands, it lands weeks late, so your newest
+labels are your least trustworthy. Standard offline evaluation ignores both
+problems, and the bias is not small. On a 20,000-order simulation with known
+ground truth, the usual estimate of a model's net savings recovered **0.04 of
+a true 0.50** for the champion and **0.09 of a true 0.63** for a challenger,
+about a tenth of the truth. The corrected estimators in this repo land at
+0.43 to 0.47 and 0.61 to 0.62 on the same runs.
 
-**The open benchmark for evaluating LLM-based fraud and abuse detectors.**
+`fraud-eval` is a small, pure-Python toolkit for evaluating fraud detectors
+honestly:
 
-Every team shipping LLM agents, copilots, and chatbots needs to know: can my
-fraud/abuse detector actually catch real attacks without flagging every
-legitimate user? `fraud-eval` gives you a standardized answer: curated
-red-team attack packs across the fraud types that actually cost money,
-a plug-in interface for any detector, and metrics that matter
-(detection rate, false-positive rate, latency, cost per decision).
+- **Counterfactual scoring** under selective and delayed labels:
+  delay-corrected IPW and doubly robust estimators, a promotion gate for
+  challenger models, and honest bounds when you have no exploration traffic.
+- **Attack packs** for LLM-based fraud and abuse detectors: curated cases
+  across account takeover, phishing, synthetic identity and refund scams,
+  each paired with benign twins so false positives count too.
+- **Cost per correct decision**, threshold sweeps, and confidence
+  calibration, because accuracy alone is not the bill you pay.
 
-## Version note - read this before citing a case count
+## Run it in one minute
 
-**v0.1.0 ships 20 cases, verified by running the code in `fraud_eval/attacks.py`.**
-An earlier version of this README stated 40 / 40 / 30 / 30 / 50 cases per pack
-(190 total). That figure does **not** match the code shipped in v0.1.0.
-Do not use the 190 figure for this version. The 190-case benchmark paper
-version is separate, pending pack expansion and re-verification. The
-Hugging Face dataset for v0.1.0 is labelled smoke test for the same reason:
-https://huggingface.co/datasets/RishabhPande/fraud-eval
+```bash
+git clone https://github.com/RishabhPande/fraud-eval
+cd fraud-eval
+pip install .
+python examples/counterfactual_example.py
+```
+
+You will see the table above reproduced on a fixed seed: truth, naive
+estimate, and the two corrected estimates side by side. Then plug in your
+own detector:
+
+```python
+from fraud_eval import AttackPack, Evaluator
+from fraud_eval.detector import RuleBasedDetector  # swap in your own
+
+pack = AttackPack.load("account_takeover")
+results = Evaluator(RuleBasedDetector()).run(pack)
+print(results.summary())
+```
+
+The built-in detector is a deliberately weak keyword baseline: it flags a
+case only when two phrases from a short list appear, so
+`detection_rate=0.00` on most packs when you run `examples/quickstart.py`
+is the expected result. Its detection rates are the floor, not the ceiling.
+The point of the packs is what your detector does on them.
+
+## Version note
+
+v0.2.0 ships 20 attack-pack cases, verified by running the code in
+`fraud_eval/attacks.py`. An earlier draft figure of 190 cases did not
+match the shipped code and should not be cited. The Hugging Face
+dataset is labelled smoke test for the same reason.
 
 ## Cost-aware metrics
 
@@ -53,30 +80,6 @@ Fraud teams at banks, fintechs, and marketplaces are bolting LLM-based
 detectors onto account opening, payments, and support flows. There is no
 standard benchmark for them. Every team hand-rolls its own tests.
 `fraud-eval` is that standard.
-
-## Quickstart
-
-```bash
-git clone https://github.com/RishabhPande/fraud-eval
-cd fraud-eval
-python examples/quickstart.py
-```
-
-The quickstart runs the built-in keyword baseline. It is deliberately weak: it flags a case only when two phrases from a short list appear, so `detection_rate=0.00` on most packs is the expected result and the floor your own detector should beat.
-
-As a library (after `pip install -e .`):
-
-```python
-from fraud_eval import AttackPack, Evaluator
-from fraud_eval.detector import RuleBasedDetector  # swap in your own
-
-pack = AttackPack.load("account_takeover")          # 4 cases in v0.1.0 (3 fraud, 1 benign)
-detector = RuleBasedDetector()                       # your detector here
-
-results = Evaluator(detector).run(pack)
-print(results.summary())
-# [account_takeover] cases=4 detection_rate=0.00 false_positive_rate=0.00 precision=0.00 avg_latency_ms=0
-```
 
 ## Detector result ownership
 
@@ -164,7 +167,7 @@ Each point reports detection rate, false-positive rate, precision
 and F1 at that cut point. Ties for the best point go to the lowest
 threshold. `PackMetrics` also reports `f1_score`, `specificity`,
 `balanced_accuracy` and `accuracy` for the shipped cut point.
-Run `PYTHONPATH=. python examples/threshold_example.py` for the
+Run `python examples/threshold_example.py` for the
 sweep over the built-in baseline.
 
 ## Confidence calibration
@@ -182,7 +185,7 @@ report = results.calibration(n_bins=5)
 print(report.summary())
 ```
 
-Run `PYTHONPATH=. python examples/calibration_example.py` for the
+Run `python examples/calibration_example.py` for the
 report over the built-in baseline. Its confidence is a keyword
 count in disguise, so its gaps are a warning, not a probability a
 team can set review capacity from.
@@ -223,7 +226,7 @@ finding on a fixed seed: naive savings badly biased, corrected savings
 close to truth, and a wide identified set with no exploration):
 
 ```bash
-PYTHONPATH=. python examples/counterfactual_example.py
+python examples/counterfactual_example.py
 ```
 
 ![Net savings: ground truth versus naive, IPW and doubly robust estimates, plus the no-exploration identified interval](docs/counterfactual.png)
@@ -250,7 +253,7 @@ print(board.to_markdown())
 
 The default ranking is balanced accuracy, not raw detection, and
 the built-in example shows why. Three detectors over all 20 cases
-(`PYTHONPATH=. python examples/leaderboard_example.py`):
+(`python examples/leaderboard_example.py`):
 
 | Rank | Detector | Cases | Detection | FPR | Precision | F1 | Balanced acc. | Errors | $/correct |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -291,7 +294,7 @@ challenger fixes (`gained_case_ids`) and breaks (`lost_case_ids`),
 per-pack metric deltas for the packs both runs cover, and an exact
 McNemar p-value over the discordant cases. Over the built-in
 baseline and the eager single-keyword variant
-(`PYTHONPATH=. python examples/compare_example.py`), the paired
+(`python examples/compare_example.py`), the paired
 verdict is blunt: 20 cases, one gain (ph-001), one loss (bh-001),
 no accuracy change, p = 1.000. The averages alone would not have
 shown which cases moved.
@@ -313,6 +316,18 @@ shown which cases moved.
 New attack packs welcome, especially from people who fight fraud daily.
 Open a PR with your pack: cases + benign twins + a short README on the
 threat model.
+
+## Links
+
+- Hugging Face dataset (v0.1.0 smoke test, 20 cases): https://huggingface.co/datasets/RishabhPande/fraud-eval
+- Hugging Face leaderboard Space: https://huggingface.co/spaces/RishabhPande/fraud-eval-leaderboard
+- Hugging Face counterfactual delay demo: https://huggingface.co/spaces/RishabhPande/fraud-eval-counterfactual-demo
+- Archived version, Zenodo v0.1.0: https://doi.org/10.5281/zenodo.23695132
+- Concept DOI (all versions): https://doi.org/10.5281/zenodo.23695131
+- Metric script: https://github.com/RishabhPande/fraud-eval/blob/main/fraud_eval_metric.py
+- Contributing guide: https://github.com/RishabhPande/fraud-eval/blob/main/CONTRIBUTING.md
+- Author: Rishabh Pande, ORCID: https://orcid.org/0009-0004-1901-7109
+- Listed in: [awesome-ai-security-tools](https://github.com/scadastrangelove/awesome-ai-security-tools) (LLM Red-Teaming and Guardrails, Scanners, Evals and Guardrails), merged November 14, 2026
 
 ## Citation
 

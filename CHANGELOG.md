@@ -4,19 +4,35 @@ All notable changes to fraud-eval will be documented here.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Added
-- Confidence calibration (`fraud_eval/calibration.py`): reliability
+- Confidence calibration (fraud_eval/calibration.py): reliability
   bins, expected and maximum calibration error, and Brier score,
   treating confidence as the predicted probability of fraud.
-  Available as `calibration_report(...)`,
-  `EvaluationResults.calibration(...)`, and a demo in
-  `examples/calibration_example.py`.
-- Paired run comparison (`fraud_eval/compare.py`): compare two runs
+  Available as calibration_report(...),
+  EvaluationResults.calibration(...), and a demo in
+  examples/calibration_example.py.
+- Paired run comparison (fraud_eval/compare.py): compare two runs
   over exactly the same case ids, with gained and lost case ids,
   per-pack metric deltas, and an exact McNemar p-value over the
-  discordant cases. Available as `compare_runs(...)` and as
-  `EvaluationResults.compare_to(...)`, with a demo in
-  `examples/compare_example.py`.
+  discordant cases. Available as compare_runs(...) and as
+  EvaluationResults.compare_to(...), with a demo in
+  examples/compare_example.py.
+- Confidence threshold sweeps (fraud_eval/thresholds.py): score
+  every cut point from the same run, with best-threshold selection
+  by F1, Youden, or detection. Shipped on main Dec 2, 2026, recorded
+  here because it never got a changelog entry.
+- Leaderboard (fraud_eval/leaderboard.py): submit named runs,
+  rank them, and export Markdown or JSON. Shipped on main Dec 7,
+  2026, recorded here because it never got a changelog entry.
+
+### Changed
+- README now leads with the counterfactual result and a one-minute
+  install-and-run path (pip install . from a clone). Version aligned
+  at 0.2.0 across pyproject and this changelog; the v1.0.0 GitHub
+  release from Oct 20, 2026 was superseded by v0.1.0 on Oct 27, 2026
+  and the 0.x line is the canonical one.
 
 ## [0.1.0] - 2026-10-27
 
