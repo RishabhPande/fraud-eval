@@ -156,6 +156,25 @@ def test_gate_holds_for_identical_challenger():
     assert promotion_gate(adv, se) is False
 
 
+def test_paired_advantage_refuses_an_unidentified_difference():
+    log = simulate_orders(n=4000, seed=7, exploration=0.0)
+    champion = [0 if done else 1 for done in log.completed]
+    approve_all = [0] * len(log)
+    with pytest.raises(ValueError, match="unidentified"):
+        paired_advantage(log, approve_all, champion, max_iter=10)
+
+
+def test_paired_advantage_allows_agreement_on_unexplored_orders():
+    log = simulate_orders(n=4000, seed=7, exploration=0.0)
+    champion = [0 if done else 1 for done in log.completed]
+    stricter = list(champion)
+    completed = [i for i, done in enumerate(log.completed) if done]
+    for i in completed[:200]:
+        stricter[i] = 1
+    adv, se = paired_advantage(log, stricter, champion, max_iter=10)
+    assert math.isfinite(adv) and math.isfinite(se)
+
+
 def test_precision_and_auc_ranges():
     log = simulate_orders(n=8000, seed=17, decline_rate=0.05, exploration=0.20)
     law = fit_delay_law(log)
