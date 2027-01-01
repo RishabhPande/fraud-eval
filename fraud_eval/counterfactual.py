@@ -717,8 +717,22 @@ def paired_advantage(
     Uses one shared delay law and one outcome model per candidate, with
     per-order pseudo-value differences -- the pairing is what makes the
     gate's standard error small relative to unpaired comparisons.
+
+    Raises ``ValueError`` when the two candidates disagree on a target
+    order with zero exploration propensity: no data can identify that
+    difference, so there is no advantage to hand to the gate. Orders
+    both candidates treat the same way cancel out and are fine.
     """
     _check_clip(clip)
+    if any(
+        challenger_flags[i] != champion_flags[i] and log.propensity[i] <= 0.0
+        for i in _target_indices(log, a_min)
+    ):
+        raise ValueError(
+            "advantage is unidentified: the candidates disagree on declined "
+            "orders with zero exploration propensity; see "
+            "partial_identification_bounds"
+        )
     law = delay_law if delay_law is not None else fit_delay_law(log)
     model_c = (
         model
