@@ -217,6 +217,8 @@ The module provides, in pure stdlib Python:
   doubly-robust pseudo-values, with a Bonferroni correction when
   several challengers are screened. Intervals ignore
   nuisance-estimation error, so treat them as approximate.
+  `paired_advantage()` raises `ValueError` when the candidates disagree
+  on declined orders that were never explored.
 - `partial_identification_bounds()` - the sharp bounds that remain
   when exploration is zero. With no exploration, IPW/DR report
   `identified=False` instead of crashing or silently extrapolating.
